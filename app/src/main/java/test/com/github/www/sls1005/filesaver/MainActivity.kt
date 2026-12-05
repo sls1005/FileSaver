@@ -36,10 +36,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.documentfile.provider.DocumentFile
 import test.com.github.www.sls1005.filesaver.ui.theme.FileSaverTheme
 import java.io.File
 
@@ -127,7 +131,9 @@ class MainActivity : ComponentActivity() {
                                     stringResource(id = R.string.text1),
                                     fontSize = 24.sp,
                                     lineHeight = 26.sp,
-                                    modifier = Modifier.padding(10.dp)
+                                    modifier = Modifier.padding(10.dp).clickable {
+                                        checkbox1Checked = !checkbox1Checked
+                                    }
                                 )
                             }
                             Row(
@@ -144,7 +150,9 @@ class MainActivity : ComponentActivity() {
                                     stringResource(id = R.string.text2),
                                     fontSize = 24.sp,
                                     lineHeight = 26.sp,
-                                    modifier = Modifier.padding(10.dp)
+                                    modifier = Modifier.padding(10.dp).clickable {
+                                        checkbox2Checked = !checkbox2Checked
+                                    }
                                 )
                             }
                             Box (
@@ -152,16 +160,16 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 if (!(
-                                            (checkbox1Checked == duplicator1Enabled)
-                                                    &&
-                                                    (checkbox2Checked == duplicator2Enabled)
-                                            )) {
+                                    (checkbox1Checked == duplicator1Enabled)
+                                                      &&
+                                    (checkbox2Checked == duplicator2Enabled)
+                                )) {
                                     val msg = stringResource(id = R.string.plz)
                                     OutlinedButton(
                                         onClick = {
                                             if (
                                                 (checkbox1Checked || checkbox2Checked)
-                                                &&
+                                                            &&
                                                 (getStoredUri() == null)
                                             ) {
                                                 launcher.launch(null)
@@ -246,17 +254,7 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    stringResource(id = R.string.hint2_1),
-                                    fontSize = 24.sp,
-                                    lineHeight = 36.sp,
-                                    modifier = Modifier.padding(5.dp)
-                                )
-                            }
-                            Box(
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    stringResource(id = R.string.hint2_2),
+                                    stringResource(id = R.string.hint2),
                                     fontSize = 24.sp,
                                     lineHeight = 36.sp,
                                     modifier = Modifier.padding(5.dp)
@@ -272,28 +270,19 @@ class MainActivity : ComponentActivity() {
                                 fontSize = 26.sp,
                                 modifier = Modifier.padding(10.dp)
                             )
-                            Text(
-                                stringResource(id = R.string.text3_1),
-                                fontSize = 24.sp,
-                                lineHeight = 36.sp,
-                                modifier = Modifier.padding(5.dp)
-                            )
                             val url = stringResource(id = R.string.url1)
+                            val s1 = stringResource(id = R.string.text3_1)
+                            val s2 = stringResource(id = R.string.text3_2)
                             Text(
-                                url,
-                                fontSize = 24.sp,
-                                lineHeight = 36.sp,
-                                color = Color(0xFF3792FA),
-                                modifier = Modifier
-                                    .padding(5.dp)
-                                    .clickable {
-                                        startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                        )
+                                remember {
+                                    buildAnnotatedString {
+                                        append(s1)
+                                        withLink(LinkAnnotation.Url(url, styles = TextLinkStyles(SpanStyle(color = Color(0xFF3792FA))))) {
+                                            append(url)
+                                        }
+                                        append(s2)
                                     }
-                            )
-                            Text(
-                                stringResource(id = R.string.text3_2),
+                                },
                                 fontSize = 24.sp,
                                 lineHeight = 36.sp,
                                 modifier = Modifier.padding(5.dp)

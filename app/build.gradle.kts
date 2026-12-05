@@ -2,21 +2,20 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.mikepenz.aboutlibraries.plugin")
+    id("com.mikepenz.aboutlibraries.plugin.android")
 }
 
 android {
     namespace = "test.com.github.www.sls1005.filesaver"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "test.com.github.www.sls1005.filesaver"
         minSdk = 21
-        targetSdk = 36
-        versionCode = 16
-        versionName = "3.1.0"
+        targetSdk = 37
+        versionCode = 18
+        versionName = "3.2.1"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -29,12 +28,14 @@ android {
         register("release") {
             enableV2Signing = true
             enableV3Signing = true
+            enableV4Signing = true
         }
     }
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            optimization {
+                enable = true
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -43,15 +44,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-    kotlin {
-        target {
-            compilerOptions {
-                jvmTarget = JvmTarget.JVM_1_8
-            }
-        }
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
         compose = true
@@ -66,19 +60,32 @@ android {
     }
 }
 
+kotlin {
+    target {
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_11
+        }
+    }
+}
+
 dependencies {
+    //noinspection GradleDependency
     implementation("androidx.core:core-ktx:1.17.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.2")
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation(platform("androidx.compose:compose-bom:2025.08.00"))
+    //noinspection GradleDependency
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    //noinspection GradleDependency
+    implementation("androidx.activity:activity-compose:1.11.0")
+    //noinspection GradleDependency
+    implementation(platform("androidx.compose:compose-bom:2025.11.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
-    //implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3:1.3.2")
+    implementation("androidx.compose.material3:material3")
     implementation("androidx.documentfile:documentfile:1.1.0")
-    implementation("com.google.android.material:material:1.12.0")
-    implementation("com.mikepenz:aboutlibraries-core:12.2.4")
-    implementation("com.mikepenz:aboutlibraries-compose-m3:12.2.4")
+    //noinspection GradleDependency
+    implementation("com.google.android.material:material:1.13.0")
+    //noinspection NewerVersionAvailable
+    implementation("com.mikepenz:aboutlibraries-core:13.1.0") // This version is carefully selected; it cannot be higher, while the plugin version cannot be lower and must be higher (so this would be lower than plugin version).
+    implementation("com.mikepenz:aboutlibraries-compose-m3:13.1.0")
 }
 
 arrayOf(

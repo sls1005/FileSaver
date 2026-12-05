@@ -15,13 +15,12 @@
     <string name="setting_up">Tap to set up</string>
     <string name="hint1_1">(The path might not be displayed in a recognizable form. Tap on it if you wish to change it.)</string>
     <string name="hint1_2">(Error: Permission expired. Please re-select the path.)</string>
-    <string name="hint2_1">1. When this application is picked for opening or sharing a file after set up, it will instead store the file into the (previously) selected folder and exit. However, this app will show up in the menu for picking apps only when the corresponding check box is selected.</string>
-    <string name="hint2_2">2. It might take time (or a reboot, or two) for this to be fully functional (That is, to be able to work with all your apps, or most of the apps.) after installed for the first time.</string>
+    <string name="hint2">1. When this application is picked for opening or sharing a file after set up, it will instead store the file into the (previously) selected folder and exit. However, this app will show up in the menu for picking apps only when the corresponding check box is selected.\n\n2. It might take time (or a reboot, or two) for this to be fully functional (That is, to be able to work with all your apps, or most of the apps.) after installed for the first time.\n\n3. If it happens that whenever you click a file in the previously selected folder using a file browser, it is copied again rather than being opened as you expect; that\'s because you accidentally set this app as the default file viewer for that file format (and because this app just saves the file it opens, the only thing that will happen is that the file will be copied again); it is not a bug, and in most cases, you just have to long press the file in the file browser and change the default file viewer for that format. Do not set this app as the default file viewer for anything, unless that\'s intended.</string>
     <string name="error0">Error: Something wrong</string>
     <string name="error1">Error: No path specified</string>
     <string name="error2">Error: Permission expired. Please re-select the path.</string>
     <string name="success1">File saved</string>
-    <string name="text3_1">The source code of this app is available at</string>
+    <string name="text3_1">"The source code of this app is available at "</string>
     <string name="url1" translatable="false">https://github.com/sls1005/FileSaver</string>
     <string name="text3_2">, under the MIT License.</string>
     <string name="display_licenses">Show libraries</string>

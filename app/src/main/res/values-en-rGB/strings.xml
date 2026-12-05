@@ -1,3 +1,4 @@
 <resources>
-    <!--Use default-->
+    <string name="title4">Licence</string>
+    <string name="text3_2">, under the MIT Licence.</string>
 </resources>
