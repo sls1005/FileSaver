@@ -14,8 +14,8 @@ android {
         applicationId = "test.com.github.www.sls1005.filesaver"
         minSdk = 21
         targetSdk = 37
-        versionCode = 18
-        versionName = "3.2.1"
+        versionCode = 19
+        versionName = "3.3.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -85,6 +85,7 @@ dependencies {
     implementation("com.google.android.material:material:1.13.0")
     //noinspection NewerVersionAvailable
     implementation("com.mikepenz:aboutlibraries-core:13.1.0") // This version is carefully selected; it cannot be higher, while the plugin version cannot be lower and must be higher (so this would be lower than plugin version).
+    //noinspection NewerVersionAvailable
     implementation("com.mikepenz:aboutlibraries-compose-m3:13.1.0")
 }
 

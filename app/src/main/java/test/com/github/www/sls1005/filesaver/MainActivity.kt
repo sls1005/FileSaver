@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -44,39 +45,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import test.com.github.www.sls1005.filesaver.ui.theme.FileSaverTheme
 import java.io.File
 
 class MainActivity : ComponentActivity() {
-    private var isResumed = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            enableEdgeToEdge()
+        }
         setContent {
             FileSaverTheme {
                 val launcher = rememberLauncherForActivityResult(
                     ActivityResultContracts.OpenDocumentTree()
                 ) { uri ->
                     if (uri != null) {
-                        val file = File(
-                            applicationContext.filesDir,
-                            "URI.txt"
-                        )
+                        val file = File(applicationContext.filesDir, "URI.txt")
                         if (file.exists()) {
                             val previouslyStored = Uri.parse(file.readText())
                             if (hasPermission(this, previouslyStored)) {
-                                contentResolver.releasePersistableUriPermission(
-                                    previouslyStored,
-                                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                                )
+                                contentResolver.releasePersistableUriPermission(previouslyStored, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                             }
                             file.delete()
                         }
-                        contentResolver.takePersistableUriPermission(
-                            uri,
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                        )
+                        contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
                         file.writeText(uri.toString())
                     }
                 }
@@ -86,30 +80,32 @@ class MainActivity : ComponentActivity() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState())
                     ) {
-                        val pathSet = (getStoredUri() != null)
                         var duplicator1Enabled by remember { mutableStateOf(false) }
                         var duplicator2Enabled by remember { mutableStateOf(false) }
                         var checkbox1Checked by remember { mutableStateOf(false) }
                         var checkbox2Checked by remember { mutableStateOf(false) }
-                        val expired = getStoredUri().let {
-                            if (it != null) {
-                                (! hasPermission(this@MainActivity, it))
-                            } else {
-                                false
+                        var pathSet by remember { mutableStateOf(false) }
+                        var expired by remember { mutableStateOf(false) }
+                        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                            getStoredUri().let { uri ->
+                                if (uri == null) {
+                                    pathSet = false
+                                } else { // non-null
+                                    pathSet = true
+                                    expired = (!hasPermission(this@MainActivity, uri))
+                                }
+                            }
+                            getDuplicatorEnabled(1, this@MainActivity).let { enabled ->
+                                duplicator1Enabled = enabled
+                                checkbox1Checked = enabled
+                            }
+                            getDuplicatorEnabled(2, this@MainActivity).let { enabled ->
+                                duplicator2Enabled = enabled
+                                checkbox2Checked = enabled
                             }
                         }
-                        getDuplicatorEnabled(1, this@MainActivity).let {
-                            duplicator1Enabled = it
-                            checkbox1Checked = it
-                        }
-                        getDuplicatorEnabled(2, this@MainActivity).let {
-                            duplicator2Enabled = it
-                            checkbox2Checked = it
-                        }
                         OutlinedCard(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(10.dp)
+                            modifier = Modifier.fillMaxWidth().padding(10.dp)
                         ) {
                             Text(
                                 stringResource(id = R.string.title1),
@@ -159,11 +155,7 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                if (!(
-                                    (checkbox1Checked == duplicator1Enabled)
-                                                      &&
-                                    (checkbox2Checked == duplicator2Enabled)
-                                )) {
+                                if (checkbox1Checked != duplicator1Enabled || checkbox2Checked != duplicator2Enabled) {
                                     val msg = stringResource(id = R.string.plz)
                                     OutlinedButton(
                                         onClick = {
@@ -183,13 +175,13 @@ class MainActivity : ComponentActivity() {
                                                     setDuplicatorEnabled(idx + 1, checked, this@MainActivity)
                                                 }
                                             }
-                                            getDuplicatorEnabled(1, this@MainActivity).let {
-                                                duplicator1Enabled = it
-                                                checkbox1Checked = it
+                                            getDuplicatorEnabled(1, this@MainActivity).let { enabled ->
+                                                duplicator1Enabled = enabled
+                                                checkbox1Checked = enabled
                                             }
-                                            getDuplicatorEnabled(2, this@MainActivity).let {
-                                                duplicator2Enabled = it
-                                                checkbox2Checked = it
+                                            getDuplicatorEnabled(2, this@MainActivity).let { enabled ->
+                                                duplicator2Enabled = enabled
+                                                checkbox2Checked = enabled
                                             }
                                         },
                                         modifier = Modifier.padding(15.dp)
@@ -212,7 +204,7 @@ class MainActivity : ComponentActivity() {
                                 onClick = {
                                     launcher.launch(null)
                                 },
-                                modifier = Modifier.fillMaxWidth().padding(10.dp)
+                                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = if (pathSet) { 10.dp } else { 45.dp }, start = 10.dp, end = 10.dp)
                             ) {
                                 Text(
                                     if (pathSet) {
@@ -222,23 +214,21 @@ class MainActivity : ComponentActivity() {
                                     }, fontSize = 24.sp
                                 )
                             }
-                            Box (
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    if (pathSet) {
+                            if (pathSet) {
+                                Box (
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
                                         if (expired) {
                                             stringResource(id = R.string.hint1_2)
                                         } else {
                                             stringResource(id = R.string.hint1_1)
-                                        }
-                                    } else {
-                                        ""
-                                    }, fontSize = 24.sp,
-                                    lineHeight = 36.sp,
-                                    modifier = Modifier.padding(10.dp)
-                                )
+                                        }, fontSize = 24.sp,
+                                        lineHeight = 36.sp,
+                                        modifier = Modifier.padding(10.dp)
+                                    )
+                                }
                             }
                         }
                         OutlinedCard(
@@ -303,26 +293,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-    override fun onResume() {
-        super.onResume()
-        if (isResumed) {
-            startActivity(
-                Intent(this@MainActivity, MainActivity::class.java)
-            )
-            finish()
-        } else {
-            isResumed = true
-        }
-    }
     private fun getStoredUri(): Uri? {
-        val stored = File(
-            applicationContext.filesDir,
-            "URI.txt"
-        )
-        if (! stored.exists()) {
-            return null
+        val stored = File(applicationContext.filesDir, "URI.txt")
+        return if (stored.exists()) {
+            Uri.parse(stored.readText())
+        } else {
+            null
         }
-        return Uri.parse(stored.readText())
     }
 }
 
